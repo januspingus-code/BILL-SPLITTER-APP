@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bill Splitter - Alex's Group</title>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 6px;
+            font-size: 2em;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        .auth-section {
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .auth-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .main-content {
+            padding: 30px;
+            display: none;
+        }
+
+        .section {
+            margin-bottom: 28px;
+            padding: 22px;
+            border: 1.5px solid #e8e8e8;
+            border-radius: 14px;
+            background: #fafbfc;
+        }
+
+        .section h2 {
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 16px;
+            color: #222;
+            border-bottom: 2px solid #43a047;
+            padding-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #444;
+            font-size: 0.95em;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #43a047;
+            box-shadow: 0 0 0 3px rgba(67, 160, 71, 0.15);
+        }
+
+        button {
+            background: linear-gradient(135deg, #2e7d32, #43a047);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin: 5px 0;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #1976D2, #1e88e5) !important;
+        }
+
+        .btn-tertiary {
+            background: linear-gradient(135deg, #6a1b9a, #8e24aa) !important;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #d32f2f, #e53935) !important;
+        }
+
+        .btn-outline {
+            background: transparent !important;
+            border: 2px solid #43a047 !important;
+            color: #2e7d32 !important;
+        }
+
+        .btn-outline:hover {
+            background: #e8f5e9 !important;
+        }
+
+        .btn-small {
+            padding: 6px 14px;
+            font-size: 0.85em;
+            width: auto;
+        }
+
+        .people-list {
+            margin-top: 15px;
+        }
+
+        .person-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            margin: 6px 0;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .balance-positive { color: #2e7d32; font-weight: bold; }
+        .balance-negative { color: #d32f2f; font-weight: bold; }
+        .balance-zero { color: #666; }
+
+        .transaction-item {
+            padding: 14px 16px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #43a047;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .transaction-date {
+            font-size: 0.85em;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .flex-row > div {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 8px 14px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-item:hover { border-color: #43a047; }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+            accent-color: #43a047;
+        }
+
+        .error-message { color: #d32f2f; font-size: 0.9em; margin-top: 5px; }
+        .success-message { color: #2e7d32; font-size: 0.9em; margin-top: 5px; }
+
+        /* File Storage Section */
+        .file-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .file-actions button {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        .auto-save-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        .auto-save-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #43a047;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Receipt Scanner Section */
+        .receipt-upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            margin-bottom: 14px;
+        }
+
+        .receipt-upload-area:hover {
+            border-color: #43a047;
+            background: #f1f8e9;
+        }
+
+        .receipt-upload-area.dragover {
+            border-color: #43a047;
+            background: #e8f5e9;
+        }
+
+        .receipt-preview {
+            max-width: 100%;
+            max-height: 250px;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .scanned-items-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 14px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+
+        .scanned-items-table th {
+            background: #f5f5f5;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .scanned-items-table td {
+            padding: 10px 14px;
+            border-top: 1px solid #eee;
+        }
+
+        .scanned-items-table tr:hover td {
+            background: #fafafa;
+        }
+
+        .scanned-items-table input {
+            padding: 6px 10px;
+            font-size: 0.9em;
+            border-radius: 6px;
+        }
+
+        .scanned-items-table .remove-item-btn {
+            padding: 4px 10px;
+            font-size: 0.8em;
+            width: auto;
+        }
+
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s ease infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 600px) {
+            .container { margin: 0; border-radius: 0; }
+            .flex-row { flex-direction: column; }
+            .flex-row > div { min-width: auto; }
+            .file-actions { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Bill Splitter</h1>
+            <p>Simple group expense tracking</p>
+        </div>
+
+        <!-- Authentication Section -->
+        <div class="auth-section" id="authSection">
+            <h2>Enter Group Password</h2>
+            <div class="input-group">
+                <input type="password" id="passwordInput" placeholder="Enter group password">
+                <div id="authError" class="error-message"></div>
+            </div>
+            <button onclick="authenticate()">Access App</button>
+            <p style="margin-top: 15px; color: #666; font-size: 0.9em;">
+                First time? The password will be set to what you enter.
+            </p>
+        </div>
+
+        <!-- Main Application -->
+        <div class="main-content" id="mainContent">
+
+            <!-- Data & Storage Section -->
+            <div class="section">
+                <h2>💾 Data &amp; Storage</h2>
+                <div class="auto-save-indicator">
+                    <span class="auto-save-dot"></span>
+                    <span>Auto-saving to browser storage</span>
+                </div>
+                <div class="file-actions">
+                    <button onclick="exportToFile()" class="btn-secondary">⬇ Export Data (JSON)</button>
+                    <button onclick="document.getElementById('importFileInput').click()" class="btn-outline">⬆ Import Data (JSON)</button>
+                    <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importFromFile(event)">
+                </div>
+                <div id="fileMessage" class="success-message" style="margin-top:8px;"></div>
+            </div>
+
+            <!-- Receipt Scanner Section -->
+            <div class="section">
+                <h2>📷 Scan Receipt</h2>
+
+                <div class="receipt-upload-area" id="receiptDropZone" onclick="document.getElementById('receiptFileInput').click()">
+                    <p style="font-size:1.1em; color:#555;">📄 Click or drag a receipt image here</p>
+                    <p style="font-size:0.85em; color:#999; margin-top:6px;">Supports JPG, PNG, GIF, BMP, WEBP</p>
+                    <input type="file" id="receiptFileInput" accept="image/*" style="display:none" onchange="handleReceiptUpload(event)">
+                    <img id="receiptPreview" class="receipt-preview" alt="Receipt preview">
+                </div>
+
+                <button onclick="scanReceipt()" class="btn-tertiary" id="scanBtn">🔍 Scan Receipt</button>
+                <div id="progressContainer" class="hidden" style="margin-top:10px;">
+                    <div style="background:#e0e0e0; border-radius:8px; overflow:hidden; height:24px;">
+                        <div id="progressBar" style="background:linear-gradient(135deg,#6a1b9a,#8e24aa); height:100%; width:0%; transition:width 0.3s ease; border-radius:8px; display:flex; align-items:center; justify-content:center;">
+                            <span id="progressText" style="color:white; font-size:0.8em; font-weight:600;"></span>
+                        </div>
+                    </div>
+                    <p id="progressStatus" style="font-size:0.85em; color:#888; margin-top:4px;"></p>
+                </div>
+                <div id="scanError" class="error-message"></div>
+                <div id="scanSuccess" class="success-message"></div>
+
+                <!-- Scanned Items Results -->
+                <div id="scannedItemsSection" class="hidden" style="margin-top: 18px;">
+                    <h3 style="margin-bottom:10px; color:#333;">Extracted Items</h3>
+                    <p style="font-size:0.85em; color:#888; margin-bottom:10px;">Review and edit items before adding as expenses. Remove incorrect entries.</p>
+                    <div id="scannedItemsContainer"></div>
+                    <div style="margin-top:14px;">
+                        <div class="input-group">
+                            <label for="receiptPayerSelect">Who paid for this receipt?</label>
+                            <select id="receiptPayerSelect">
+                                <option value="">Select person</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Split among:</label>
+                            <div class="checkbox-group" id="receiptSplitPersons"></div>
+                        </div>
+                        <button onclick="addScannedExpenses()">✅ Add All Items as Expenses</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Group Management Section -->
+            <div class="section">
+                <h2>👥 Manage Group</h2>
+                <div class="flex-row">
+                    <div>
+                        <div class="input-group">
+                            <label for="newPersonName">Add Person to Group:</label>
+                            <input type="text" id="newPersonName" placeholder="Enter name">
+                        </div>
+                        <button onclick="addPerson()">Add Person</button>
+                    </div>
+                </div>
+                <div class="people-list" id="peopleList"></div>
+            </div>
+
+            <!-- Add Transaction Section -->
+            <div class="section">
+                <h2>💸 Add New Expense</h2>
+                <div class="flex-row">
+                    <div>
+                        <div class="input-group">
+                            <label for="payerSelect">Who paid?</label>
+                            <select id="payerSelect">
+                                <option value="">Select person</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="input-group">
+                            <label for="expenseAmount">Amount (€):</label>
+                            <input type="number" id="expenseAmount" step="0.01" placeholder="0.00">
+                        </div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="expenseDescription">Description:</label>
+                    <input type="text" id="expenseDescription" placeholder="What was this for?">
+                </div>
+                <div class="input-group">
+                    <label>Who should split this expense?</label>
+                    <p style="font-size: 0.85em; color: #888; margin-bottom: 8px;">Select all people who should pay their share (including the payer)</p>
+                    <div class="checkbox-group" id="splitPersons"></div>
+                </div>
+                <button onclick="addExpense()">Add Expense</button>
+                <div id="expenseError" class="error-message"></div>
+                <div id="expenseSuccess" class="success-message"></div>
+            </div>
+
+            <!-- Balance Summary Section -->
+            <div class="section">
+                <h2>📊 Current Balances</h2>
+                <div id="balanceSummary"></div>
+            </div>
+
+            <!-- Transaction History Section -->
+            <div class="section">
+                <h2>📝 Transaction History</h2>
+                <button onclick="clearHistory()" class="btn-danger">Clear All History</button>
+                <div id="transactionHistory"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  APPLICATION STATE
+        // ================================================================
+        let appData = {
+            people: [],
+            transactions: [],
+            balances: {},
+            isAuthenticated: false,
+            groupPassword: null
+        };
+
+        // Holds scanned items before user confirms
+        let scannedItems = [];
+        // Holds the receipt file for OCR
+        let receiptFile = null;
+        // Auto-incrementing counter for unique transaction IDs
+        let idCounter = 0;
+
+        // ================================================================
+        //  UTILITY HELPERS
+        // ================================================================
+
+        /**
+         * escapeHTML
+         * Replaces characters that have special meaning in HTML with their
+         * entity equivalents, preventing injection when names or descriptions
+         * are interpolated into innerHTML strings.
+         * @param {string} str - untrusted text
+         * @returns {string} safe HTML string
+         */
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        /**
+         * formatBalance
+         * Returns an object with the CSS class and display text for a
+         * given numeric balance. Extracted to avoid duplicating this
+         * logic across multiple UI rendering functions.
+         * @param {number} balance
+         * @returns {{cls: string, txt: string, status: string}}
+         */
+        function formatBalance(balance) {
+            if (balance > 0) {
+                return {
+                    cls: 'balance-positive',
+                    txt: '+€' + balance.toFixed(2),
+                    status: '(is owed money)'
+                };
+            } else if (balance < 0) {
+                return {
+                    cls: 'balance-negative',
+                    txt: '-€' + Math.abs(balance).toFixed(2),
+                    status: '(owes money)'
+                };
+            }
+            return {
+                cls: 'balance-zero',
+                txt: '€0.00',
+                status: '(even)'
+            };
+        }
+
+        /**
+         * generateId
+         * Produces a unique transaction identifier by combining the
+         * current timestamp with an auto-incrementing counter.
+         * This avoids collisions when multiple transactions are
+         * created in rapid succession (e.g. batch receipt import).
+         * @returns {number}
+         */
+        function generateId() {
+            idCounter += 1;
+            return Date.now() * 1000 + idCounter;
+        }
+
+        // ================================================================
+        //  PERSISTENT STORAGE — localStorage
+        //  Automatically saves after every state change and loads on start
+        // ================================================================
+        const STORAGE_KEY = 'billSplitterData';
+
+        /**
+         * saveToLocalStorage
+         * Serialises the current appData object to JSON and writes it
+         * to the browser's localStorage under a constant key.
+         * Called after every mutation (add person, add expense, etc.)
+         */
+        function saveToLocalStorage() {
+            try {
+                const dataToSave = {
+                    people: appData.people,
+                    transactions: appData.transactions,
+                    balances: appData.balances,
+                    groupPassword: appData.groupPassword
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+            } catch (error) {
+                console.error('Failed to save to localStorage:', error);
+            }
+        }
+
+        /**
+         * loadFromLocalStorage
+         * Reads the stored JSON string from localStorage, parses it,
+         * and restores the appData fields. Returns true if data was found.
+         */
+        function loadFromLocalStorage() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    appData.people = parsed.people || [];
+                    appData.transactions = parsed.transactions || [];
+                    appData.balances = parsed.balances || {};
+                    appData.groupPassword = parsed.groupPassword || null;
+                    return true;
+                }
+            } catch (error) {
+                console.error('Failed to load from localStorage:', error);
+            }
+            return false;
+        }
+
+        // ================================================================
+        //  FILE EXPORT / IMPORT  (JSON)
+        //  Allows users to download a backup and restore from file
+        // ================================================================
+
+        /**
+         * exportToFile
+         * Creates a JSON blob from the current app state and triggers
+         * a browser download of the file with a timestamped filename.
+         */
+        function exportToFile() {
+            const dataToExport = {
+                exportDate: new Date().toISOString(),
+                appVersion: '1.1',
+                people: appData.people,
+                transactions: appData.transactions,
+                balances: appData.balances
+            };
+
+            // Create blob and trigger download
+            const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `bill-splitter-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showFileMessage('Data exported successfully!');
+        }
+
+        /**
+         * importFromFile
+         * Reads a JSON file selected by the user via the file input,
+         * validates its structure, and overwrites the current state.
+         * Triggers a full UI refresh and localStorage save afterwards.
+         * @param {Event} event - The file input change event
+         */
+        function importFromFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            if (!file.name.endsWith('.json')) {
+                showFileMessage('Error: Please select a .json file', true);
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+
+                    // Validate required fields exist
+                    if (!imported.people || !Array.isArray(imported.people)) {
+                        throw new Error('Invalid file format: missing people array');
+                    }
+                    if (!imported.transactions || !Array.isArray(imported.transactions)) {
+                        throw new Error('Invalid file format: missing transactions array');
+                    }
+
+                    // Confirm overwrite with user
+                    if (appData.transactions.length > 0) {
+                        if (!confirm('This will replace all current data. Continue?')) {
+                            return;
+                        }
+                    }
+
+                    // Restore state from file
+                    appData.people = imported.people;
+                    appData.transactions = imported.transactions;
+                    appData.balances = imported.balances || {};
+
+                    // If balances weren't stored, recalculate them
+                    if (Object.keys(appData.balances).length === 0) {
+                        recalculateBalances();
+                    }
+
+                    saveToLocalStorage();
+                    updateUI();
+                    showFileMessage('Data imported successfully! ' + imported.people.length + ' people, ' + imported.transactions.length + ' transactions loaded.');
+                } catch (error) {
+                    showFileMessage('Error importing file: ' + error.message, true);
+                }
+            };
+            reader.readAsText(file);
+
+            // Reset file input so the same file can be re-imported
+            event.target.value = '';
+        }
+
+        function showFileMessage(msg, isError) {
+            const el = document.getElementById('fileMessage');
+            el.textContent = msg;
+            el.className = isError ? 'error-message' : 'success-message';
+            el.style.marginTop = '8px';
+            setTimeout(() => { el.textContent = ''; }, 5000);
+        }
+
+        // ================================================================
+        //  RECEIPT SCANNER  (Tesseract.js client-side OCR)
+        //  Sends a receipt image to the OCR API, receives raw text,
+        //  then parses it to extract item names and prices.
+        // ================================================================
+
+        /**
+         * handleReceiptUpload
+         * Handles file selection via the file input.
+         * Shows a preview and stores the file for later OCR processing.
+         * @param {Event} event - file input change event
+         */
+        function handleReceiptUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            processReceiptFile(file);
+        }
+
+        /**
+         * processReceiptFile
+         * Shared logic for handling a receipt image regardless of how
+         * it was provided (file input or drag-and-drop).
+         * @param {File} file - the image file to process
+         */
+        function processReceiptFile(file) {
+            receiptFile = file;
+
+            // Show image preview
+            const preview = document.getElementById('receiptPreview');
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.style.display = 'none';
+            }
+
+            document.getElementById('scanError').textContent = '';
+            document.getElementById('scanSuccess').textContent = 'Receipt loaded — press "Scan Receipt" to extract items.';
+        }
+
+        // Drag and drop handlers for the upload zone
+        (function setupDragDrop() {
+            document.addEventListener('DOMContentLoaded', function() {
+                const dropZone = document.getElementById('receiptDropZone');
+                if (!dropZone) return;
+
+                dropZone.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    dropZone.classList.add('dragover');
+                });
+
+                dropZone.addEventListener('dragleave', function() {
+                    dropZone.classList.remove('dragover');
+                });
+
+                dropZone.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    dropZone.classList.remove('dragover');
+                    if (e.dataTransfer.files.length > 0) {
+                        processReceiptFile(e.dataTransfer.files[0]);
+                    }
+                });
+            });
+        })();
+
+        /**
+         * scanReceipt
+         * Main OCR function using Tesseract.js (client-side OCR).
+         * Tesseract.js loads a WebAssembly-compiled OCR engine directly
+         * in the browser — no external API or key is needed.
+         * It accepts a File or image URL and returns recognised text,
+         * which is then passed to parseReceiptText() for item extraction.
+         */
+        async function scanReceipt() {
+            const errorDiv = document.getElementById('scanError');
+            const successDiv = document.getElementById('scanSuccess');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progressStatus = document.getElementById('progressStatus');
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
+
+            // --- Validation ---
+            if (!receiptFile) {
+                errorDiv.textContent = 'Please upload a receipt image first.';
+                return;
+            }
+
+            // Show loading state
+            const scanBtn = document.getElementById('scanBtn');
+            scanBtn.disabled = true;
+            scanBtn.innerHTML = '<span class="spinner"></span> Scanning...';
+            progressContainer.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            progressText.textContent = '';
+            progressStatus.textContent = 'Initialising OCR engine...';
+
+            try {
+                /**
+                 * Tesseract.js recognize() accepts a File object directly.
+                 * The logger callback fires during each stage of processing,
+                 * providing real-time progress updates to the user.
+                 * 
+                 * Stages reported by the logger:
+                 *   - "loading tesseract core"   (downloading WASM engine)
+                 *   - "initializing tesseract"    (setting up the engine)
+                 *   - "loading language traineddata" (downloading lang model)
+                 *   - "initializing api"          (preparing the recogniser)
+                 *   - "recognizing text"          (actual OCR processing)
+                 */
+                const result = await Tesseract.recognize(
+                    receiptFile,
+                    'eng',   // Language: English
+                    {
+                        logger: function(info) {
+                            if (info.progress !== undefined) {
+                                const pct = Math.round(info.progress * 100);
+                                progressBar.style.width = pct + '%';
+                                progressText.textContent = pct + '%';
+                            }
+                            // Show user-friendly status messages
+                            if (info.status) {
+                                const statusMap = {
+                                    'loading tesseract core': 'Loading OCR engine...',
+                                    'initializing tesseract': 'Initialising engine...',
+                                    'loading language traineddata': 'Loading language data...',
+                                    'initializing api': 'Preparing scanner...',
+                                    'recognizing text': 'Reading receipt text...'
+                                };
+                                progressStatus.textContent = statusMap[info.status] || info.status;
+                            }
+                        }
+                    }
+                );
+
+                const parsedText = result.data.text;
+                if (!parsedText || parsedText.trim().length === 0) {
+                    throw new Error('No text could be extracted from the image.');
+                }
+
+                // Parse the OCR text into structured items
+                scannedItems = parseReceiptText(parsedText);
+
+                if (scannedItems.length === 0) {
+                    successDiv.textContent = 'Scan complete but no item-price pairs found. Raw text shown below for manual entry.';
+                    displayRawText(parsedText);
+                } else {
+                    successDiv.textContent = `Found ${scannedItems.length} item(s). Review below and edit if needed.`;
+                    displayScannedItems();
+                }
+
+            } catch (error) {
+                errorDiv.textContent = 'Scan failed: ' + error.message;
+            } finally {
+                scanBtn.disabled = false;
+                scanBtn.innerHTML = '🔍 Scan Receipt';
+                progressContainer.classList.add('hidden');
+            }
+        }
+
+        /**
+         * parseReceiptText
+         * Analyses raw OCR text line-by-line to extract item–price pairs.
+         * 
+         * Algorithm:
+         *   1. Split text into lines
+         *   2. For each line, search for a price pattern (€ or number with decimals)
+         *   3. Extract the text before the price as the item name
+         *   4. Filter out lines that are likely totals, tax, or headers
+         *   5. Return an array of {name, price} objects
+         *
+         * @param {string} text - raw OCR output
+         * @returns {Array<{name: string, price: number}>}
+         */
+        function parseReceiptText(text) {
+            const items = [];
+            const lines = text.split('\n');
+
+            // Words that indicate summary/total lines (should be excluded)
+            const excludeKeywords = [
+                'total', 'subtotal', 'sub-total', 'tax', 'vat', 'tip',
+                'gratuity', 'change', 'cash', 'card', 'visa', 'mastercard',
+                'payment', 'balance', 'due', 'amount', 'receipt', 'thank',
+                'date', 'time', 'server', 'table', 'order', 'invoice',
+                'discount', 'service charge'
+            ];
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed || trimmed.length < 3) continue;
+
+                // Check if line contains any exclusion keyword
+                const lowerLine = trimmed.toLowerCase();
+                const shouldExclude = excludeKeywords.some(keyword =>
+                    lowerLine.includes(keyword)
+                );
+                if (shouldExclude) continue;
+
+                // Look for price patterns:  €12.50  or  12.50€  or  12,50  or  12.50
+                // The regex captures the last number that looks like a price
+                const priceMatch = trimmed.match(/€?\s?(\d{1,6}[.,]\d{2})\s*€?/);
+
+                if (priceMatch) {
+                    const priceStr = priceMatch[1].replace(',', '.');
+                    const price = parseFloat(priceStr);
+
+                    if (price > 0 && price < 10000) {
+                        // Extract item name: everything before the price
+                        let name = trimmed.substring(0, trimmed.indexOf(priceMatch[0])).trim();
+
+                        // Clean up: remove trailing dots, dashes, quantity prefixes like "2x"
+                        name = name.replace(/[.\-_]+$/, '').trim();
+                        name = name.replace(/^\d+\s*[xX]\s*/, '').trim();
+
+                        if (name.length >= 2) {
+                            items.push({ name: name, price: price });
+                        }
+                    }
+                }
+            }
+
+            return items;
+        }
+
+        /**
+         * displayScannedItems
+         * Renders the parsed receipt items in an editable table so the user
+         * can correct OCR mistakes before adding them as expenses.
+         */
+        function displayScannedItems() {
+            const section = document.getElementById('scannedItemsSection');
+            const container = document.getElementById('scannedItemsContainer');
+            section.classList.remove('hidden');
+
+            // Update the receipt payer dropdown and split checkboxes
+            updateReceiptPayerSelect();
+            updateReceiptSplitPersons();
+
+            let html = '<table class="scanned-items-table"><thead><tr>';
+            html += '<th>Item</th><th>Price (€)</th><th></th>';
+            html += '</tr></thead><tbody>';
+
+            scannedItems.forEach((item, index) => {
+                var safeName = escapeHTML(item.name);
+                html += '<tr id="scannedRow_' + index + '">';
+                html += '<td><input type="text" value="' + safeName + '" id="itemName_' + index + '" style="width:100%"></td>';
+                html += '<td><input type="number" value="' + item.price.toFixed(2) + '" step="0.01" id="itemPrice_' + index + '" style="width:100px"></td>';
+                html += '<td><button class="btn-danger btn-small remove-item-btn" onclick="removeScannedItem(' + index + ')">✕</button></td>';
+                html += '</tr>';
+            });
+
+            html += '</tbody></table>';
+
+            // Show total
+            const total = scannedItems.reduce((sum, item) => sum + item.price, 0);
+            html += `<p style="margin-top:10px; font-weight:600;">Receipt Total: €${total.toFixed(2)}</p>`;
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * displayRawText
+         * Fallback display when no items could be parsed — shows raw OCR text.
+         * @param {string} text
+         */
+        function displayRawText(text) {
+            const section = document.getElementById('scannedItemsSection');
+            const container = document.getElementById('scannedItemsContainer');
+            section.classList.remove('hidden');
+
+            container.innerHTML = '<div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;max-height:250px;overflow-y:auto;">'
+                + '<p style="font-weight:600;margin-bottom:8px;">Raw OCR Text:</p>'
+                + '<pre style="white-space:pre-wrap;font-size:0.9em;color:#555;">' + escapeHTML(text) + '</pre>'
+                + '</div>'
+                + '<p style="margin-top:10px;font-size:0.85em;color:#888;">'
+                + 'The scanner couldn\'t automatically detect item–price pairs. '
+                + 'You can manually add expenses using the form below.'
+                + '</p>';
+        }
+
+        function removeScannedItem(index) {
+            scannedItems.splice(index, 1);
+            displayScannedItems();
+        }
+
+        /**
+         * addScannedExpenses
+         * Takes all reviewed scanned items and creates expense transactions
+         * for each one, using the selected payer and split group.
+         */
+        function addScannedExpenses() {
+            const payer = document.getElementById('receiptPayerSelect').value;
+            const errorDiv = document.getElementById('scanError');
+            const successDiv = document.getElementById('scanSuccess');
+            errorDiv.textContent = '';
+
+            if (!payer) {
+                errorDiv.textContent = 'Please select who paid for this receipt.';
+                return;
+            }
+
+            // Get selected split persons
+            const selectedPeople = [];
+            document.querySelectorAll('#receiptSplitPersons input[type="checkbox"]:checked')
+                .forEach(cb => selectedPeople.push(cb.value));
+
+            if (selectedPeople.length === 0) {
+                errorDiv.textContent = 'Please select at least one person to split among.';
+                return;
+            }
+
+            // Read potentially edited values from the table inputs
+            let addedCount = 0;
+            for (let i = 0; i < scannedItems.length; i++) {
+                const nameInput = document.getElementById(`itemName_${i}`);
+                const priceInput = document.getElementById(`itemPrice_${i}`);
+                if (!nameInput || !priceInput) continue;
+
+                const name = nameInput.value.trim();
+                const price = parseFloat(priceInput.value);
+                if (!name || isNaN(price) || price <= 0) continue;
+
+                const transaction = {
+                    id: generateId(),
+                    payer: payer,
+                    amount: price,
+                    description: name + ' (scanned)',
+                    splitAmong: [...selectedPeople],
+                    date: new Date().toLocaleString(),
+                    sharePerPerson: price / selectedPeople.length
+                };
+
+                appData.transactions.push(transaction);
+                appData.balances[payer] = (appData.balances[payer] || 0) + price;
+                selectedPeople.forEach(person => {
+                    appData.balances[person] = (appData.balances[person] || 0) - transaction.sharePerPerson;
+                });
+
+                addedCount++;
+            }
+
+            if (addedCount > 0) {
+                saveToLocalStorage();
+                updateUI();
+                successDiv.textContent = `Added ${addedCount} expense(s) from receipt!`;
+                scannedItems = [];
+                document.getElementById('scannedItemsSection').classList.add('hidden');
+                receiptFile = null;
+                document.getElementById('receiptPreview').style.display = 'none';
+            } else {
+                errorDiv.textContent = 'No valid items to add.';
+            }
+        }
+
+        function updateReceiptPayerSelect() {
+            const select = document.getElementById('receiptPayerSelect');
+            select.innerHTML = '<option value="">Select person</option>' +
+                appData.people.map(p => '<option value="' + escapeHTML(p) + '">' + escapeHTML(p) + '</option>').join('');
+        }
+
+        function updateReceiptSplitPersons() {
+            const container = document.getElementById('receiptSplitPersons');
+            container.innerHTML = appData.people.map(person => {
+                var safe = escapeHTML(person);
+                return '<div class="checkbox-item">'
+                    + '<input type="checkbox" value="' + safe + '" id="rsplit_' + safe + '">'
+                    + '<label for="rsplit_' + safe + '">' + safe + '</label>'
+                    + '</div>';
+            }).join('');
+        }
+
+        // ================================================================
+        //  AUTHENTICATION
+        //  Uses a simple shared-password model appropriate for a small,
+        //  trusted friend group. Note: the password is stored as plaintext
+        //  in localStorage. In a production system this would require
+        //  server-side hashing (e.g. bcrypt), but for a client-side-only
+        //  app with no backend this is an accepted limitation.
+        // ================================================================
+        function authenticate() {
+            const password = document.getElementById('passwordInput').value.trim();
+            const errorDiv = document.getElementById('authError');
+
+            if (!password) {
+                errorDiv.textContent = 'Please enter a password';
+                return;
+            }
+
+            if (appData.groupPassword === null) {
+                appData.groupPassword = password;
+                appData.isAuthenticated = true;
+                saveToLocalStorage();
+                showMainApp();
+            } else if (appData.groupPassword === password) {
+                appData.isAuthenticated = true;
+                showMainApp();
+            } else {
+                errorDiv.textContent = 'Incorrect password';
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+            updateUI();
+        }
+
+        // ================================================================
+        //  PERSON MANAGEMENT
+        // ================================================================
+        function addPerson() {
+            const nameInput = document.getElementById('newPersonName');
+            const name = nameInput.value.trim();
+
+            if (!name) { alert('Please enter a name'); return; }
+            if (appData.people.includes(name)) { alert('Person already exists'); return; }
+            if (appData.people.length >= 10) { alert('Maximum 10 people allowed in group'); return; }
+
+            appData.people.push(name);
+            appData.balances[name] = 0;
+            nameInput.value = '';
+            saveToLocalStorage();
+            updateUI();
+        }
+
+        function removePerson(name) {
+            if (confirm('Remove ' + name + ' from group? Their share of existing expenses will be redistributed.')) {
+                // Remove from people array and balances map
+                appData.people = appData.people.filter(p => p !== name);
+                delete appData.balances[name];
+
+                // Update transactions: remove the person from splitAmong
+                // lists and recalculate each affected share, rather than
+                // deleting entire transactions and erasing other people's records.
+                appData.transactions = appData.transactions.filter(t => {
+                    // Remove person from the split list if present
+                    t.splitAmong = t.splitAmong.filter(p => p !== name);
+
+                    // If the split list is now empty AND this person was
+                    // the payer, the transaction has no remaining participants
+                    // so it can be safely removed.
+                    if (t.splitAmong.length === 0) return false;
+
+                    // Recalculate the per-person share for remaining members
+                    t.sharePerPerson = t.amount / t.splitAmong.length;
+                    return true;
+                });
+
+                recalculateBalances();
+                saveToLocalStorage();
+                updateUI();
+            }
+        }
+
+        // ================================================================
+        //  EXPENSE / TRANSACTION MANAGEMENT
+        // ================================================================
+        function addExpense() {
+            const payer = document.getElementById('payerSelect').value;
+            const amount = parseFloat(document.getElementById('expenseAmount').value);
+            const description = document.getElementById('expenseDescription').value.trim();
+            const errorDiv = document.getElementById('expenseError');
+            const successDiv = document.getElementById('expenseSuccess');
+            errorDiv.textContent = '';
+            successDiv.textContent = '';
+
+            const selectedPeople = [];
+            document.querySelectorAll('#splitPersons input[type="checkbox"]:checked')
+                .forEach(cb => selectedPeople.push(cb.value));
+
+            if (!payer) { errorDiv.textContent = 'Please select who paid'; return; }
+            if (isNaN(amount) || amount <= 0) { errorDiv.textContent = 'Please enter a valid amount'; return; }
+            if (!description) { errorDiv.textContent = 'Please enter a description'; return; }
+            if (selectedPeople.length === 0) { errorDiv.textContent = 'Please select at least one person to split the expense'; return; }
+
+            const transaction = {
+                id: generateId(),
+                payer: payer,
+                amount: amount,
+                description: description,
+                splitAmong: selectedPeople,
+                date: new Date().toLocaleString(),
+                sharePerPerson: amount / selectedPeople.length
+            };
+
+            appData.transactions.push(transaction);
+            appData.balances[payer] += amount;
+            selectedPeople.forEach(person => {
+                appData.balances[person] -= transaction.sharePerPerson;
+            });
+
+            document.getElementById('payerSelect').value = '';
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseDescription').value = '';
+            document.querySelectorAll('#splitPersons input[type="checkbox"]').forEach(cb => cb.checked = false);
+
+            successDiv.textContent = 'Expense added successfully!';
+            saveToLocalStorage();
+            updateUI();
+        }
+
+        /**
+         * recalculateBalances
+         * Resets all balances to zero and replays every transaction
+         * to rebuild accurate running totals. Used after imports,
+         * deletions, or any operation that modifies history.
+         */
+        function recalculateBalances() {
+            appData.people.forEach(person => {
+                appData.balances[person] = 0;
+            });
+            appData.transactions.forEach(transaction => {
+                appData.balances[transaction.payer] += transaction.amount;
+                transaction.splitAmong.forEach(person => {
+                    appData.balances[person] -= transaction.sharePerPerson;
+                });
+            });
+        }
+
+        function clearHistory() {
+            if (confirm('Clear all transaction history? This will reset all balances to zero.')) {
+                appData.transactions = [];
+                appData.people.forEach(person => { appData.balances[person] = 0; });
+                saveToLocalStorage();
+                updateUI();
+            }
+        }
+
+        // ================================================================
+        //  UI UPDATE FUNCTIONS
+        // ================================================================
+        function updateUI() {
+            updatePeopleList();
+            updatePayerSelect();
+            updateSplitPersons();
+            updateBalanceSummary();
+            updateTransactionHistory();
+        }
+
+        function updatePeopleList() {
+            const peopleList = document.getElementById('peopleList');
+            if (appData.people.length === 0) {
+                peopleList.innerHTML = '<p style="color: #888; text-align: center; padding: 20px;">No people added yet. Add someone to get started!</p>';
+                return;
+            }
+            peopleList.innerHTML = appData.people.map((person, index) => {
+                const balance = appData.balances[person] || 0;
+                const fmt = formatBalance(balance);
+                const safe = escapeHTML(person);
+                return '<div class="person-item">'
+                    + '<span><strong>' + safe + '</strong></span>'
+                    + '<div>'
+                    + '<span class="' + fmt.cls + '">' + fmt.txt + '</span>'
+                    + '<button data-remove-index="' + index + '" class="btn-danger" style="width:auto;margin-left:10px;padding:5px 12px;">Remove</button>'
+                    + '</div>'
+                    + '</div>';
+            }).join('');
+
+            // Attach click handlers via data attribute lookup instead of
+            // inline onclick with string interpolation, which breaks on
+            // names containing quotes or special characters.
+            peopleList.querySelectorAll('[data-remove-index]').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var idx = parseInt(this.getAttribute('data-remove-index'));
+                    removePerson(appData.people[idx]);
+                });
+            });
+        }
+
+        function updatePayerSelect() {
+            const sel = document.getElementById('payerSelect');
+            const val = sel.value;
+            sel.innerHTML = '<option value="">Select person</option>' +
+                appData.people.map(p => '<option value="' + escapeHTML(p) + '">' + escapeHTML(p) + '</option>').join('');
+            if (appData.people.includes(val)) sel.value = val;
+        }
+
+        function updateSplitPersons() {
+            document.getElementById('splitPersons').innerHTML = appData.people.map(person => {
+                var safe = escapeHTML(person);
+                return '<div class="checkbox-item">'
+                    + '<input type="checkbox" value="' + safe + '" id="split_' + safe + '">'
+                    + '<label for="split_' + safe + '">' + safe + '</label>'
+                    + '</div>';
+            }).join('');
+        }
+
+        function updateBalanceSummary() {
+            const summary = document.getElementById('balanceSummary');
+            if (appData.people.length === 0) {
+                summary.innerHTML = '<p style="color: #888; text-align: center;">Add people to see balances</p>';
+                return;
+            }
+            const sorted = [...appData.people].sort((a, b) => (appData.balances[b] || 0) - (appData.balances[a] || 0));
+            summary.innerHTML = sorted.map(person => {
+                const bal = appData.balances[person] || 0;
+                const fmt = formatBalance(bal);
+                const safe = escapeHTML(person);
+                return '<div class="person-item">'
+                    + '<span><strong>' + safe + '</strong> ' + fmt.status + '</span>'
+                    + '<span class="' + fmt.cls + '">' + fmt.txt + '</span>'
+                    + '</div>';
+            }).join('');
+        }
+
+        function updateTransactionHistory() {
+            const history = document.getElementById('transactionHistory');
+            if (appData.transactions.length === 0) {
+                history.innerHTML = '<p style="color: #888; text-align: center; padding: 20px;">No transactions yet</p>';
+                return;
+            }
+            history.innerHTML = [...appData.transactions].reverse().map(t => {
+                var safePayer = escapeHTML(t.payer);
+                var safeDesc = escapeHTML(t.description);
+                var safeNames = t.splitAmong.map(escapeHTML).join(', ');
+                return '<div class="transaction-item">'
+                    + '<div class="transaction-date">' + escapeHTML(t.date) + '</div>'
+                    + '<div><strong>' + safePayer + '</strong> paid <strong>€' + t.amount.toFixed(2) + '</strong> for "' + safeDesc + '"</div>'
+                    + '<div style="margin-top:5px;color:#888;font-size:0.9em;">'
+                    + 'Split among: ' + safeNames + ' (€' + t.sharePerPerson.toFixed(2) + ' each)'
+                    + '</div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        // ================================================================
+        //  INITIALISATION
+        // ================================================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Attempt to restore saved data
+            loadFromLocalStorage();
+
+            // Allow Enter key for password
+            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') authenticate();
+            });
+
+            // Allow Enter key for adding person
+            document.getElementById('newPersonName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addPerson();
+            });
+        });
+    </script>
+</body>
+</html>
